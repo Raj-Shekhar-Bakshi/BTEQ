@@ -18,7 +18,7 @@ public class AppPreferences {
     private static final String KEY_SERVICE_ENABLED = "service_enabled";
     private static final String KEY_PROMPTED_UNKNOWN_MACS = "prompted_unknown_macs";
     private static final String KEY_LAST_SELECTED_MAC = "last_selected_mac";
-    private static final String KEY_SEEDED_ZEB_DUKE_FLAT = "seeded_zeb_duke_app_flat";
+    private static final String KEY_MIGRATED_FIXED_ZEB = "migrated_fixed_zeb_duke_flat";
 
     private final SharedPreferences prefs;
 
@@ -75,11 +75,11 @@ public class AppPreferences {
         }
     }
 
-    public boolean hasSeededZebDukeAppFlat() {
-        return prefs.getBoolean(KEY_SEEDED_ZEB_DUKE_FLAT, false);
+    public boolean hasMigratedFixedZebPreset() {
+        return prefs.getBoolean(KEY_MIGRATED_FIXED_ZEB, false);
     }
 
-    public void markSeededZebDukeAppFlat() {
-        prefs.edit().putBoolean(KEY_SEEDED_ZEB_DUKE_FLAT, true).apply();
+    public void markMigratedFixedZebPreset() {
+        prefs.edit().putBoolean(KEY_MIGRATED_FIXED_ZEB, true).apply();
     }
 }
