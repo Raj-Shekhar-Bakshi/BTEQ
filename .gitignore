@@ -1,0 +1,35 @@
+# Private / proprietary files and captures (never commit or push)
+bugreport.zip
+*.bugreport
+*.btsnoop
+btsnoop*.log
+*.apk
+*.aab
+*.ap_
+apk_extract/
+smali_out/
+smali_out2/
+out/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local SDK paths, signing keys, and Gradle/IDE generated files
+local.properties
+BTEQ/local.properties
+*.keystore
+*.jks
+.gradle/
+BTEQ/.gradle/
+build/
+BTEQ/build/
+BTEQ/app/build/
+.idea/
+BTEQ/.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+captures/
+.DS_Store
+Thumbs.db
