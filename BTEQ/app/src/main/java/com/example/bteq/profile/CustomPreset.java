@@ -40,19 +40,6 @@ public class CustomPreset {
         return new CustomPreset(UUID.randomUUID().toString(), name, bandMode, gainsDb, preampDb);
     }
 
-    /**
-     * Built-in starter custom preset modeled from the "flat" curve up to 1 kHz
-     * relative to Original (31:-4, 62:-4, 125:+1, 250:-1, 500:-10, 1k:-12 dB) and flat (0 dB) from 2k to 16k.
-     */
-    public static CustomPreset createZebDukeAppFlat() {
-        return create(
-                "Zeb duke app flat",
-                BandMode.TEN,
-                new float[]{-4.0f, -4.0f, 1.0f, -1.0f, -10.0f, -12.0f, 0.0f, 0.0f, 0.0f, 0.0f},
-                0.0f
-        );
-    }
-
     /** Captures the current EQ curve of a device profile as a new named custom preset. */
     public static CustomPreset fromProfile(String name, DeviceProfile profile) {
         if (profile == null) {

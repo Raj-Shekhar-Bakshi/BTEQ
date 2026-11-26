@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_eq"
+        android:icon="@drawable/ic_equalizer"
+        android:title="Equalizer" />
+    <item
+        android:id="@+id/nav_devices"
+        android:icon="@drawable/ic_bluetooth"
+        android:title="Devices" />
+    <item
+        android:id="@+id/nav_diagnostics"
+        android:icon="@drawable/ic_diagnostics"
+        android:title="Diagnostics" />
+</menu>

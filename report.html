@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZEB-WHP Bluetooth Protocol & Firmware Analysis Report</title>
+<style>
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+    @bottom-right {
+      content: counter(page);
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1f2937;
+    line-height: 1.5;
+    font-size: 10pt;
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    color: #0f172a;
+    font-size: 18pt;
+    margin-top: 0;
+    margin-bottom: 4px;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 6px;
+  }
+  .subtitle {
+    font-size: 10.5pt;
+    color: #4b5563;
+    margin-bottom: 16px;
+  }
+  .meta-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9pt;
+  }
+  .meta-box div {
+    display: inline-block;
+    margin-right: 20px;
+  }
+  .meta-box strong {
+    color: #0f172a;
+  }
+  h2 {
+    color: #1e3a8a;
+    font-size: 12pt;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 3px;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #1e40af;
+    font-size: 10.5pt;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    page-break-after: avoid;
+  }
+  p {
+    margin-top: 0;
+    margin-bottom: 6px;
+  }
+  ul, ol {
+    margin-top: 0;
+    margin-bottom: 6px;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 3px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 8.5pt;
+    background-color: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    background-color: #0f172a;
+    color: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 5px;
+    overflow-x: auto;
+    margin-top: 4px;
+    margin-bottom: 8px;
+    line-height: 1.35;
+    page-break-inside: avoid;
+  }
+  .callout {
+    border-left: 3.5px solid #2563eb;
+    background-color: #eff6ff;
+    padding: 7px 10px;
+    margin: 8px 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 9pt;
+  }
+  .callout-alert {
+    border-left-color: #dc2626;
+    background-color: #fef2f2;
+  }
+  .callout-success {
+    border-left-color: #16a34a;
+    background-color: #f0fdf4;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 7.5pt;
+    font-weight: 600;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .badge-direct {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+  }
+  .badge-inferred {
+    background-color: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+  .badge-cmd {
+    background-color: #e0e7ff;
+    color: #3730a3;
+    font-family: monospace;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<h1>ZEB-WHP Bluetooth Protocol & Firmware Analysis</h1>
+<div class="subtitle">Comprehensive Reverse Engineering Report & Protocol Specification (ZEB-Aural IQ.apk)</div>
+
+<div class="meta-box">
+  <div><strong>Target APK:</strong> ZEB-Aural IQ.apk (com.xibier.audio)</div>
+  <div><strong>Target Device:</strong> Zebronics ZEB-WHP (Model XM15B / Product ID 2)</div>
+  <div><strong>Target Chipset:</strong> Bluetrum (中科蓝讯)</div>
+</div>
+
+<h2>1. Executive Summary & Core Root Cause</h2>
+<p>
+This investigation evaluated why <strong>Equalizer (EQ) presets, device custom names, and button mapping configurations</strong> reset to defaults whenever the <strong>Zebronics ZEB-WHP</strong> headphone is powered off.
+</p>
+<div class="callout callout-alert">
+  <strong>Key Finding:</strong> The application contains two completely independent hardware backends:
+  <ul>
+    <li><strong>TWS Earbuds (Product IDs 3, 4, 5):</strong> Powered by <strong>JieLi (杰理) RCSP</strong> chips over BLE GATT. The JieLi firmware automatically serializes all configuration changes to internal non-volatile memory (VM / SPI Flash).</li>
+    <li><strong>ZEB-WHP Headphone (Product ID 2):</strong> Powered by a <strong>Bluetrum (中科蓝讯)</strong> chipset over Classic RFCOMM/SPP. In this architecture, the Bluetrum SDK contains <strong>no command to commit/save settings to flash</strong>. Incoming commands modify only volatile runtime DSP/RAM registers. Because the device firmware does not commit runtime RAM changes upon processing these commands, all settings are lost on power cycle.</li>
+  </ul>
+</div>
+
+<h2>2. Framework Identification & Obfuscation Analysis</h2>
+<ul>
+  <li><strong>Application Framework:</strong> <strong>Native Android (Java/Kotlin)</strong> with AndroidX Architecture Components and Room DB.</li>
+  <li><strong>Absence of Cross-Platform Frameworks:</strong>
+    <ul>
+      <li><strong>No Flutter:</strong> Neither <code>libflutter.so</code> nor <code>flutter_assets/</code> directory exists.</li>
+      <li><strong>No React Native:</strong> Neither <code>libhermes.so</code>, <code>libjsc.so</code>, nor <code>index.android.bundle</code> exists.</li>
+    </ul>
+  </li>
+  <li><strong>Obfuscation Status:</strong> <strong>Partially Obfuscated (R8 / ProGuard)</strong>. High-level UI and business logic were shrunk into single-letter packages (<code>sa.*</code>, <code>va.*</code>, <code>wa.*</code>, <code>cb.*</code>). However, standard vendor SDKs were explicitly preserved via keep-rules:
+    <ul>
+      <li><code>com.bluetrum.devicemanager.*</code> (Bluetrum SDK - Headphone control)</li>
+      <li><code>com.jieli.bluetooth.*</code> (JieLi RCSP SDK - TWS earbud control)</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>3. Bluetooth Transport Architecture</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Device Category</th>
+      <th>Product ID</th>
+      <th>Chipset Vendor</th>
+      <th>Bluetooth Transport</th>
+      <th>Service / SPP UUID</th>
+      <th>Characteristic UUIDs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>ZEB-WHP Headphone</strong></td>
+      <td><code>2</code> (<code>sa.f</code> / XM15B)</td>
+      <td><strong>Bluetrum</strong></td>
+      <td><strong>Classic RFCOMM / SPP</strong></td>
+      <td><code>00001101-0000-1000-8000-00805F9B34FB</code></td>
+      <td><em>N/A (Standard RFCOMM socket stream)</em></td>
+    </tr>
+    <tr>
+      <td><strong>TWS Earbuds</strong></td>
+      <td><code>3, 4, 5</code> (X1045, X1037)</td>
+      <td><strong>JieLi</strong></td>
+      <td><strong>BLE GATT</strong></td>
+      <td><code>0000ae00-0000-1000-8000-00805f9b34fb</code></td>
+      <td>Write: <code>0000ae01-...</code><br>Notify: <code>0000ae02-...</code></td>
+    </tr>
+  </tbody>
+</table>
+<p>
+<strong>Transport Evidence:</strong> In <code>ra.a;->a(Landroid/bluetooth/BluetoothDevice;)V</code>, the app instantiates <code>com.bluetrum.devicemanager.bluetooth.BluetoothSppService</code> and connects directly using the standard Serial Port Profile (SPP) UUID <code>00001101-0000-1000-8000-00805F9B34FB</code>. No BLE GATT connection is initiated for ZEB-WHP.
+</p>
+
+<h2>4. Bluetrum Command Packet Framing & Specification</h2>
+<p>
+Packet serialization is implemented in <code>com.bluetrum.devicemanager.DeviceCommManager;->a(Lcom/bluetrum/devicemanager/cmd/Request;)V</code> and inbound parsing in <code>com.bluetrum.devicemanager.f</code>.
+</p>
+<pre>
++---------------+---------------+---------------+-------------------+---------------+-----------------------+
+|    Byte 0     |    Byte 1     |    Byte 2     |      Byte 3       |    Byte 4     | Bytes 5 .. (5+N-1)    |
+| Sequence & Flg|  Command ID   | Command Type  |   Fragmentation   | Chunk Length  |  Payload Chunk Data   |
++---------------+---------------+---------------+-------------------+---------------+-----------------------+
+</pre>
+<ul>
+  <li><strong>Byte 0 (Sequence):</strong> Rolling 4-bit sequence counter (<code>seq = (seq + 1) &amp; 0x0F</code>).</li>
+  <li><strong>Byte 1 (Command ID):</strong> Protocol opcode (e.g., <code>0x20</code>, <code>0x22</code>, <code>0x2D</code>).</li>
+  <li><strong>Byte 2 (Command Type):</strong> <code>0x01</code> = Request (App &rarr; Headphone), <code>0x02</code> = Response, <code>0x03</code> = Notification.</li>
+  <li><strong>Byte 3 (Fragmentation):</strong>
+    <code>(((total_frames - 1) &amp; 0x0F) &lt;&lt; 4) | (frame_index &amp; 0x0F)</code>.
+    Single-frame packets use <code>0x00</code>.
+  </li>
+  <li><strong>Byte 4 (Chunk Length N):</strong> Length of the payload chunk in this frame ($0 \le N \le 15$). Max packet size is 20 bytes (5-byte header + 15-byte payload).</li>
+  <li><strong>Bytes 5..(5+N-1) (Payload):</strong> Raw command data.</li>
+  <li><strong>Checksum / CRC:</strong> <strong>None</strong>. No CRC or parity byte is computed or appended.</li>
+  <li><strong>Encryption:</strong> <strong>None</strong>. Plaintext byte transmission over the RFCOMM stream.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>5. Command Mapping & Byte Layouts</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Command Name</th>
+      <th>ID</th>
+      <th>Type</th>
+      <th>Payload Length</th>
+      <th>Exact smali Class & Method Evidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>EQ Configuration</strong></td>
+      <td><code>0x20</code></td>
+      <td><code>0x01</code></td>
+      <td>12 Bytes (10 bands)</td>
+      <td><code>com.bluetrum.devicemanager.cmd.request.EqRequest</code><br>Calling: <code>wa.x;->d(I[B)V</code></td>
+    </tr>
+    <tr>
+      <td><strong>Rename Device</strong></td>
+      <td><code>0x2D</code></td>
+      <td><code>0x01</code></td>
+      <td>$N$ Bytes (UTF-8)</td>
+      <td><code>com.bluetrum.devicemanager.cmd.request.BluetoothNameRequest</code><br>Calling: <code>ec.z</code> / <code>cb.h</code></td>
+    </tr>
+    <tr>
+      <td><strong>Button / Key Mapping</strong></td>
+      <td><code>0x22</code></td>
+      <td><code>0x01</code></td>
+      <td>3 Bytes</td>
+      <td><code>com.bluetrum.devicemanager.cmd.request.KeyRequest</code><br>Calling: <code>wa.a0;->b(BB)V</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>A. Equalizer Configuration (<code>EqRequest</code> — Command ID <code>0x20</code>)</h3>
+<p>
+Constructed by <code>EqRequest.PresetEqRequest(byte modeIndex, byte[] gains)</code> or <code>EqRequest.CustomEqRequest(byte modeIndex, byte[] gains)</code>:
+</p>
+<pre>
+Payload Layout (12 bytes total):
+[Byte 0] Band Count : 0x0A (10 frequency bands)
+[Byte 1] Mode Index : Preset: 0x00..0x05 | Custom: modeIndex + 0x20 (e.g. 0x20)
+[Byte 2] 31 Hz Gain : Signed int8 (-12 to +12 dB)
+[Byte 3] 63 Hz Gain : Signed int8 (-12 to +12 dB)
+[Byte 4] 125 Hz Gain: Signed int8 (-12 to +12 dB)
+[Byte 5] 250 Hz Gain: Signed int8 (-12 to +12 dB)
+[Byte 6] 500 Hz Gain: Signed int8 (-12 to +12 dB)
+[Byte 7] 1 kHz Gain : Signed int8 (-12 to +12 dB)
+[Byte 8] 2 kHz Gain : Signed int8 (-12 to +12 dB)
+[Byte 9] 4 kHz Gain : Signed int8 (-12 to +12 dB)
+[Byte 10] 8 kHz Gain: Signed int8 (-12 to +12 dB)
+[Byte 11] 16 kHz Gain: Signed int8 (-12 to +12 dB)
+</pre>
+
+<h3>B. Device Rename (<code>BluetoothNameRequest</code> — Command ID <code>0x2D</code>)</h3>
+<p>
+Payload consists of the raw UTF-8 string bytes of the new Bluetooth device name.
+</p>
+<div class="callout">
+  <strong>Application String Resource Note (String ID 1185):</strong><br>
+  <em>"After the renaming is successful, you need to manually cancel the headset pairing and restart the headset to pair and connect again for it to take effect."</em>
+</div>
+
+<h3>C. Button Function Mapping (<code>KeyRequest</code> — Command ID <code>0x22</code>)</h3>
+<pre>
+Payload Layout (3 bytes total):
+[Byte 0] Key Trigger Type (Event)
+[Byte 1] Field Length (0x01)
+[Byte 2] Key Function Assigned
+</pre>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 50%;">Key Trigger Type (Byte 0)</th>
+      <th style="width: 50%;">Assigned Function (Byte 2)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>0x01</code>: Left Single Tap</td><td><code>0x00</code>: None (Disabled)</td></tr>
+    <tr><td><code>0x02</code>: Right Single Tap</td><td><code>0x01</code>: Recall / Redial</td></tr>
+    <tr><td><code>0x03</code>: Left Double Tap</td><td><code>0x02</code>: Voice Assistant</td></tr>
+    <tr><td><code>0x04</code>: Right Double Tap</td><td><code>0x03</code>: Previous Track</td></tr>
+    <tr><td><code>0x05</code>: Left Triple Tap</td><td><code>0x04</code>: Next Track</td></tr>
+    <tr><td><code>0x06</code>: Right Triple Tap</td><td><code>0x05</code>: Volume Up</td></tr>
+    <tr><td><code>0x07</code>: Left Long Press</td><td><code>0x06</code>: Volume Down</td></tr>
+    <tr><td><code>0x08</code>: Right Long Press</td><td><code>0x07</code>: Play / Pause</td></tr>
+    <tr><td><code>0x09</code>: Next Single Tap</td><td><code>0x08</code>: Game Mode Toggle</td></tr>
+    <tr><td><code>0x0A</code>: Previous Single Tap</td><td><code>0x09</code>: ANC Mode Toggle</td></tr>
+    <tr><td><code>0x0B</code>: Next Long Press</td><td>—</td></tr>
+    <tr><td><code>0x0C</code>: Previous Long Press</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h2>6. Save, Commit & Persistence Analysis</h2>
+<p>
+An exhaustive analysis of all commands in <code>com.bluetrum.devicemanager.cmd.Command</code> reveals that <strong>no save, commit, flush, or write-NVRAM command exists</strong> in the Bluetrum implementation:
+</p>
+<ul>
+  <li>Commands defined: <code>0x00</code> (Version), <code>0x01</code> (Pairing), <code>0x02</code> (Play Status), <code>0x03</code> (Auto Shutdown), <code>0x04</code> (Device Info), <code>0x06</code> (Battery), <code>0x07</code> (Work Mode), <code>0x08</code> (Call Status), <code>0x09</code> (Volume), <code>0x0A</code> (ANC), <code>0x0B</code> (Ear Status), <code>0x0C</code> (Language), <code>0x0D</code> (Touch Sensitivity), <code>0x0E</code> (Factory Reset), <code>0x0F</code> (Find Device), <code>0x20</code> (EQ), <code>0x22</code> (Key), <code>0x2B</code> (Voice Prompt), <code>0x2D</code> (Bluetooth Name), <code>0x37</code> (Custom Command).</li>
+  <li>Command <code>0x37</code> (<code>COMMAND_CUSTOM</code>) is declared as a static byte constant, but has <strong>zero usages or implementations</strong> across the entire decompiled codebase.</li>
+  <li><strong>Model Branching:</strong> <code>va.m;->i()</code> branches strictly on <code>productId == 2</code>:
+    <ul>
+      <li>Product ID 2 &rarr; Bluetrum controllers (<code>wa.m</code>, <code>wa.x</code>, <code>wa.a0</code>).</li>
+      <li>Other Product IDs &rarr; JieLi RCSP controllers (<code>wa.n</code>, <code>androidx.appcompat.widget.f4</code>, <code>wa.c0</code>).</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>7. Verification Matrix: Code Observations vs. Inferences</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Area</th>
+      <th style="width: 15%;">Status</th>
+      <th>Details & Technical Basis</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Transport Protocol</strong></td>
+      <td><span class="badge badge-direct">Direct Observation</span></td>
+      <td><code>ra.a</code> explicitly connects via <code>BluetoothSppService</code> using standard SPP UUID <code>00001101-0000-1000-8000-00805F9B34FB</code>. No GATT connection is opened.</td>
+    </tr>
+    <tr>
+      <td><strong>Packet Framing</strong></td>
+      <td><span class="badge badge-direct">Direct Observation</span></td>
+      <td>5-byte framing header, sequence counter, nibble-packed fragmentation, and absence of CRC verified directly in <code>DeviceCommManager.smali</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>EQ & Key Opcodes</strong></td>
+      <td><span class="badge badge-direct">Direct Observation</span></td>
+      <td>Byte structures in <code>EqRequest.smali</code> (<code>0x20</code>) and <code>KeyRequest.smali</code> (<code>0x22</code>) verified line-by-line.</td>
+    </tr>
+    <tr>
+      <td><strong>Absence of Save Packet</strong></td>
+      <td><span class="badge badge-direct">Direct Observation</span></td>
+      <td>Exhaustive analysis of all classes inheriting from <code>Request</code> confirms no persistence/commit packet is ever created or sent.</td>
+    </tr>
+    <tr>
+      <td><strong>Firmware Volatile RAM Behavior</strong></td>
+      <td><span class="badge badge-inferred">Inferred (Firmware-Side)</span></td>
+      <td>Because the app sends no commit command and TWS models persist settings via JieLi's auto-NVRAM handler, it is inferred that Bluetrum firmware applies <code>0x20</code>/<code>0x22</code> only to volatile DSP/register RAM without flushing to on-chip SPI flash.</td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>
