@@ -55,23 +55,22 @@ public class BteqRuntime {
         this.profileStore = new ProfileStore(new File(appContext.getFilesDir(), PROFILES_FILENAME));
         this.customPresetStore = new CustomPresetStore(new File(appContext.getFilesDir(), CUSTOM_PRESETS_FILENAME));
         this.appPrefs = new AppPreferences(appContext);
-        seedStarterCustomPresetsIfNeeded();
+        migrateFixedZebPresetIfNeeded();
         this.sessionManager = new EqSessionManager();
         this.sessionManager.setUseGlobalSessionZero(appPrefs.isUseGlobalSessionZero());
         logStore.log("SERVICE", "Runtime initialized (" + profileStore.getAllProfiles().size()
                 + " saved profiles, " + customPresetStore.getAllPresets().size() + " custom presets)");
     }
 
-    private void seedStarterCustomPresetsIfNeeded() {
-        if (appPrefs.hasSeededZebDukeAppFlat()) {
+    private void migrateFixedZebPresetIfNeeded() {
+        if (appPrefs.hasMigratedFixedZebPreset()) {
             return;
         }
-        CustomPreset starter = CustomPreset.createZebDukeAppFlat();
-        if (customPresetStore.findByName(starter.getName()) == null) {
-            customPresetStore.savePreset(starter);
-            logStore.log("PROFILE", "Added editable custom EQ preset \"" + starter.getName() + "\"");
+        CustomPreset oldSeeded = customPresetStore.findByName(com.example.bteq.profile.EqPreset.ZEB_DUKE_APP_FLAT.getDisplayName());
+        if (oldSeeded != null && customPresetStore.deletePreset(oldSeeded.getId())) {
+            logStore.log("PROFILE", "Moved \"" + oldSeeded.getName() + "\" to fixed built-in presets");
         }
-        appPrefs.markSeededZebDukeAppFlat();
+        appPrefs.markMigratedFixedZebPreset();
     }
 
     public static BteqRuntime getInstance(Context context) {
