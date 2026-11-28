@@ -132,33 +132,4 @@ public class CustomPresetStoreTest {
         assertEquals("Renamed A", reloaded.getAllPresets().get(0).getName());
         assertNull(reloaded.getPreset(pB.getId()));
     }
-
-    @Test
-    public void createZebDukeAppFlat_hasExactBandsUpTo1kAndFlatAbove() throws Exception {
-        CustomPreset preset = CustomPreset.createZebDukeAppFlat();
-        assertEquals("Zeb duke app flat", preset.getName());
-        assertEquals(BandMode.TEN, preset.getBandMode());
-        assertEquals(0.0f, preset.getPreampDb(), 0.001f);
-        assertArrayEquals(
-                new float[]{-4.0f, -4.0f, 1.0f, -1.0f, -10.0f, -12.0f, 0.0f, 0.0f, 0.0f, 0.0f},
-                preset.getGainsDb(),
-                0.001f
-        );
-
-        File file = tempFolder.newFile("seeded.json");
-        CustomPresetStore store = new CustomPresetStore(file);
-        store.savePreset(preset);
-
-        DeviceProfile device = DeviceProfile.createDefault("CC:DD:EE:FF:00:11", "ZEB-DUKE PRO");
-        preset.applyTo(device);
-        assertEquals(BandMode.TEN, device.getBandMode());
-        assertTrue(preset.matches(device));
-
-        // Verify it remains editable once saved as a custom preset
-        device.setGain(5, -6.0f);
-        store.saveFromProfile("Zeb duke app flat", device);
-        CustomPreset edited = new CustomPresetStore(file).findByName("Zeb duke app flat");
-        assertNotNull(edited);
-        assertEquals(-6.0f, edited.getGainsDb()[5], 0.001f);
-    }
 }

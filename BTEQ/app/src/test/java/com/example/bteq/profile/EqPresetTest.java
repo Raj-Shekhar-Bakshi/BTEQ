@@ -96,7 +96,24 @@ public class EqPresetTest {
         assertEquals("Bass Boost", EqPreset.BASS_BOOST.getDisplayName());
         assertEquals("Vocal", EqPreset.VOCAL.getDisplayName());
         assertEquals("Treble", EqPreset.TREBLE.getDisplayName());
+        assertEquals("Zeb duke app flat", EqPreset.ZEB_DUKE_APP_FLAT.getDisplayName());
         assertEquals("Custom", EqPreset.CUSTOM.getDisplayName());
+    }
+
+    @Test
+    public void testZebDukeAppFlatIsFixedWithExact1kCurveAndFlatAbove() {
+        assertEquals(BandMode.TEN, EqPreset.ZEB_DUKE_APP_FLAT.getPreferredBandMode());
+        assertTrue(EqPreset.isBuiltInName("zeb duke app flat"));
+        assertArrayEquals(
+                new float[]{-4f, -4f, 1f, -1f, -10f, -12f, 0f, 0f, 0f, 0f},
+                EqPreset.ZEB_DUKE_APP_FLAT.getGains(BandMode.TEN),
+                0.001f
+        );
+
+        DeviceProfile p = DeviceProfile.createDefault("AA:BB:CC:DD:EE:FF", "Test");
+        p.setBandMode(BandMode.TEN);
+        p.applyPreset(EqPreset.ZEB_DUKE_APP_FLAT);
+        assertEquals(EqPreset.ZEB_DUKE_APP_FLAT, EqPreset.detectMatchingPreset(p));
     }
 
     @Test
