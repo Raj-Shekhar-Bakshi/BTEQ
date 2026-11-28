@@ -166,6 +166,9 @@ public class EqFragment extends Fragment implements BteqRuntime.Listener {
                     EqPreset preset = EqPreset.values()[pos];
                     if (preset != EqPreset.CUSTOM) {
                         activeCustomPresetName = null;
+                        if (preset.getPreferredBandMode() != null) {
+                            editingProfile.setBandMode(preset.getPreferredBandMode());
+                        }
                         editingProfile.applyPreset(preset);
                         exitAbBypassIfNeeded();
                         persistAndRefreshSliders();
@@ -275,7 +278,11 @@ public class EqFragment extends Fragment implements BteqRuntime.Listener {
         if (editingProfile == null || pos < 0) return false;
         if (pos < EqPreset.values().length) {
             EqPreset p = EqPreset.values()[pos];
-            return p != EqPreset.CUSTOM && EqPreset.detectMatchingPreset(editingProfile) == p;
+            if (p == EqPreset.CUSTOM) return false;
+            if (p.getPreferredBandMode() != null && editingProfile.getBandMode() != p.getPreferredBandMode()) {
+                return false;
+            }
+            return EqPreset.detectMatchingPreset(editingProfile) == p;
         }
         int customIdx = pos - EqPreset.values().length;
         return customIdx >= 0 && customIdx < savedCustomPresets.size()
@@ -323,6 +330,10 @@ public class EqFragment extends Fragment implements BteqRuntime.Listener {
                     String name = input.getText().toString().trim();
                     if (name.isEmpty()) {
                         Toast.makeText(requireContext(), "Please enter a preset name", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (EqPreset.isBuiltInName(name)) {
+                        Toast.makeText(requireContext(), "\"" + name + "\" is a fixed built-in preset name", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     CustomPreset duplicate = runtime.getCustomPresetStore().findByName(name);
@@ -443,6 +454,10 @@ public class EqFragment extends Fragment implements BteqRuntime.Listener {
                     String newName = input.getText().toString().trim();
                     if (newName.isEmpty()) {
                         Toast.makeText(requireContext(), "Name cannot be empty", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (EqPreset.isBuiltInName(newName)) {
+                        Toast.makeText(requireContext(), "\"" + newName + "\" is a fixed built-in preset name", Toast.LENGTH_SHORT).show();
                         return;
                     }
                     CustomPreset collision = runtime.getCustomPresetStore().findByName(newName);
