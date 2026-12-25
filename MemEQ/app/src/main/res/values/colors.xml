@@ -27,4 +27,5 @@
     <color name="status_badge_bg">#24FFFFFF</color>
     <color name="eq_dialog_bg">#EE07112B</color>
     <color name="eq_dialog_input_bg">#24FFFFFF</color>
+    <color name="ic_launcher_bg_dark">#FF1A1D21</color>
 </resources>
