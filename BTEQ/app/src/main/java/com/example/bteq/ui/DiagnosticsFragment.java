@@ -105,7 +105,7 @@ public class DiagnosticsFragment extends Fragment implements BteqRuntime.Listene
         view.findViewById(R.id.btnCopyLog).setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("BTEQ Diagnostics Log",
+                cm.setPrimaryClip(ClipData.newPlainText("MemEQ DEV Diagnostics Log",
                         runtime.getLogStore().formatAll()));
                 Toast.makeText(requireContext(), "Event log copied.", Toast.LENGTH_SHORT).show();
             }

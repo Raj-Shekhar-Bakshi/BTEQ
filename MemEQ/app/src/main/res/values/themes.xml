@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BTEQ" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/eq_accent</item>
+        <item name="colorPrimaryVariant">@color/eq_accent</item>
+        <item name="colorOnPrimary">@color/eq_accent_on</item>
+        <item name="colorSecondary">@color/eq_accent</item>
+        <item name="colorSecondaryVariant">@color/eq_accent</item>
+        <item name="colorOnSecondary">@color/eq_accent_on</item>
+        <item name="android:windowBackground">@color/eq_bg</item>
+        <item name="android:colorBackground">@color/eq_bg</item>
+        <item name="colorSurface">@color/eq_card</item>
+        <item name="colorOnSurface">@color/eq_text_primary</item>
+        <item name="android:statusBarColor">@color/eq_bg</item>
+        <item name="android:navigationBarColor">@color/eq_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="alertDialogTheme">@style/Theme.MemEQ.Dialog</item>
+    </style>
+
+    <style name="Theme.MemEQ.Dialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_surface</item>
+        <item name="colorPrimary">@color/eq_accent</item>
+        <item name="colorSecondary">@color/eq_accent</item>
+        <item name="colorSurface">@color/eq_card</item>
+        <item name="colorOnSurface">@color/eq_text_primary</item>
+        <item name="android:textColorPrimary">@color/eq_text_primary</item>
+        <item name="android:textColorSecondary">@color/eq_text_secondary</item>
+    </style>
+</resources>

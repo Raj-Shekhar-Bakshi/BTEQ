@@ -233,7 +233,7 @@ public class MainActivity extends AppCompatActivity implements BteqRuntime.Liste
             try {
                 startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
             } catch (Exception ignored) {
-                Toast.makeText(this, "Open system Settings -> Battery to set BTEQ to Unrestricted.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Open system Settings -> Battery to set MemEQ DEV to Unrestricted.", Toast.LENGTH_LONG).show();
             }
         }
     }

@@ -18,15 +18,20 @@ __pycache__/
 # Local SDK paths, signing keys, and Gradle/IDE generated files
 local.properties
 BTEQ/local.properties
+MemEQ/local.properties
 *.keystore
 *.jks
 .gradle/
 BTEQ/.gradle/
+MemEQ/.gradle/
 build/
 BTEQ/build/
 BTEQ/app/build/
+MemEQ/build/
+MemEQ/app/build/
 .idea/
 BTEQ/.idea/
+MemEQ/.idea/
 *.iml
 .externalNativeBuild/
 .cxx/

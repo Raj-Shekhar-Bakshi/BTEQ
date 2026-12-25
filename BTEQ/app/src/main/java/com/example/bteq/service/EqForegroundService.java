@@ -294,16 +294,16 @@ public class EqForegroundService extends Service implements BteqRuntime.Listener
         String title;
         String text;
         if (active != null && profile != null) {
-            title = "BTEQ • " + profile.getDisplayName();
+            title = "MemEQ DEV • " + profile.getDisplayName();
             String state = !profile.isEnabled() ? "Bypassed"
                     : (runtime.getSessionManager().isAbCompareFlatA() ? "A/B: Flat (A)" : "EQ Active");
             text = state + " (" + profile.getBandMode().getBandCount() + " bands, "
                     + attachedCount + " app sessions)";
         } else if (active != null) {
-            title = "BTEQ • " + active.name;
+            title = "MemEQ DEV • " + active.name;
             text = "Connected (" + active.mac + ") — no EQ profile saved";
         } else {
-            title = "BTEQ Auto-EQ Ready";
+            title = "MemEQ DEV Auto-EQ Ready";
             text = "Waiting for Bluetooth audio device...";
         }
 
@@ -368,7 +368,7 @@ public class EqForegroundService extends Service implements BteqRuntime.Listener
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm == null) return;
         NotificationChannel serviceChan = new NotificationChannel(
-                CHANNEL_SERVICE, "BTEQ Auto-EQ Status", NotificationManager.IMPORTANCE_LOW);
+                CHANNEL_SERVICE, "MemEQ DEV Auto-EQ Status", NotificationManager.IMPORTANCE_LOW);
         serviceChan.setShowBadge(false);
         nm.createNotificationChannel(serviceChan);
 

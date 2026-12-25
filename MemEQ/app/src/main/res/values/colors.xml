@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFFFFFFF</color>
+    <color name="purple_500">#FFFFFFFF</color>
+    <color name="purple_700">#FF040B1A</color>
+    <color name="teal_200">#FFFFFFFF</color>
+    <color name="teal_700">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Dark-only Apple Liquid Glass palette -->
+    <color name="eq_bg">#FF000000</color>
+    <color name="eq_card">#1AFFFFFF</color>
+    <color name="eq_card_stroke">#58FFFFFF</color>
+    <color name="eq_card_active">#36FFFFFF</color>
+    <color name="eq_pill_bg">#20FFFFFF</color>
+    <color name="eq_accent">#FFFFFFFF</color>
+    <color name="eq_accent_fill">#34FFFFFF</color>
+    <color name="eq_accent_on">#FF040B1A</color>
+    <color name="eq_text_primary">#FFFFFFFF</color>
+    <color name="eq_text_secondary">#B8FFFFFF</color>
+    <color name="eq_grid_line">#1AFFFFFF</color>
+    <color name="eq_grid_center">#48FFFFFF</color>
+    <color name="eq_track_bg">#22FFFFFF</color>
+    <color name="eq_thumb_notch">#FF050D21</color>
+    <color name="eq_banner_bg">#33FF9F0A</color>
+    <color name="status_badge_bg">#24FFFFFF</color>
+    <color name="eq_dialog_bg">#EE07112B</color>
+    <color name="eq_dialog_input_bg">#24FFFFFF</color>
+</resources>
